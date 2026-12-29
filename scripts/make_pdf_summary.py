@@ -44,7 +44,8 @@ def main():
 
     heading(doc, "一页结论", 1)
     p(doc, f"SCOUT 在 dev 100 题上完成 9 轮自动迭代，最终配置为 BM25 + bge-micro-v2 混合检索（w=0.75）。在 400 题 test 检索复核中，证据 turn recall 从 {pct(ret['base']['turn_recall'])} 提升到 {pct(ret['final']['turn_recall'])}，all-evidence 从 {pct(ret['base']['all_evidence_rate'])} 提升到 {pct(ret['final']['all_evidence_rate'])}。但在 held-out 100 题问答上，规则匹配 QA 只从 {pct(qa['base']['rule_acc'])} 到 {pct(qa['final']['rule_acc'])}（相对 {pct(qa['relative_rule_gain'])}，p={qa['mcnemar_rule']['p']:.2f}），没有达到 20% 目标；检索增益未同步转化为端到端正确率。")
-    p(doc, f"Token：写入阶段 LLM token=0；若计入本地 BGE 编码，平均 {tok['lazymem_local_embedding_tokens_per_conv']/1000:.1f}K/对话，相对 1,200K 基线下降 {pct(tok['build_reduction_including_local_embedding'])}。查询输入+输出最大 {tok['lazymem_query_total_max']}，低于 Mem0 的 1,277。")
+    p(doc, f"Token：写入阶段 LLM token=0；若计入本地 BGE 编码，平均 {tok['lazymem_local_embedding_tokens_per_conv']/1000:.1f}K/对话，相对 1,200K 基线下降 {pct(tok['build_reduction_including_local_embedding'])}。查询输入+输出最大 {tok['lazymem_query_total_max']}，低于外部文献报告的 Mem0 1,277。")
+    p(doc, "说明：题目只给出写入 >1,200K；查询 1,268 输入 + 9 输出来自 TierMem 论文（arXiv:2602.17913）对 Mem0 的外部评测，作为保守参照，而不是题目原文。", size=8.5, color=GRAY)
     p(doc, "被淘汰的四条路径：LLM planner（预算挤占）、dense 0.85（助手切面下降 0.545）、session diversity（与 0.75 持平）、neighbor=1（all-evidence 0.854→0.240）。")
     add_table(doc, ["目标", "状态", "证据"],
               [["写入 token -50%", "达成", "LLM 0；含本地编码 101.6K/对话，-91.5%"],
@@ -89,7 +90,7 @@ def main():
     p(doc, f"McNemar 精确检验 p={qa['mcnemar_rule']['p']:.4g}；相对规则提升 {pct(qa['relative_rule_gain'])}，未达到 +20% 目标。在 100 题规模下，95% 置信区间较宽；检索端的大幅提升没有转化为端到端 QA 提升，这是本研究最重要的负结果。进一步分层可见：覆盖全部 gold evidence 时，BM25 的规则准确率为 61.9%（n=63），LazyMem 为 52.9%（n=85）；不完整覆盖时分别为 12.5% 与 10.0%。")
     add_image(doc, "fig1_token_accounting.png", width=16.0)
     caption(doc, "图 4  Token 账本。")
-    p(doc, f"写入阶段生成式 LLM token=0；本地 BGE 编码总计 50.8M token，按 500 条对话平均 101.6K/对话。查询总 token 最大 {tok['lazymem_query_total_max']}，低于 1,277 的基线。若把本地编码按托管 LLM token 计价，成本比较需要重算，这一点在报告中明确标注。")
+    p(doc, f"写入阶段生成式 LLM token=0；本地 BGE 编码总计 50.8M token，按 500 条对话平均 101.6K/对话。查询总 token 最大 {tok['lazymem_query_total_max']}，低于外部文献参照的 1,277。若把本地编码按托管 LLM token 计价，成本比较需要重算，这一点在报告中明确标注。")
 
     heading(doc, "4  数学结果", 1)
     p(doc, "命题 1（写前压缩丢失性）：若写入映射 f 非单射，则存在共享同一记忆但正确查询答案不同的历史，任何只读 f(H) 的查询接口至少对其一错误。LLM 摘要是非单射的，因此存在结构性丢失风险。")

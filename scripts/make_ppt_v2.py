@@ -221,7 +221,7 @@ def main():
         txt(s, x + 0.2, 3.6, 3.3, 0.4, desc, size=17, bold=True, color=INK)
         txt(s, x + 0.2, 4.2, 3.35, 0.4, foot, size=14.5, color=MUTED)
     shape(s, 0.6, 5.45, 12.12, 0.78, PALE, line=LINE)
-    txt(s, 0.82, 5.58, 11.8, 0.5, "基线（题目给定，GPT-4.1-mini）：Mem0 / A-Mem 写入 >1,200K token/对话；Mem0 查询 1,268 输入 + 9 输出。",
+    txt(s, 0.82, 5.58, 11.8, 0.5, "写入 >1,200K 为题目给定；查询 1,268 输入 + 9 输出为 TierMem 论文对 Mem0 的外部参照。",
         size=15.5, color=INK, align=PP_ALIGN.CENTER)
 
     # ============ 4 math ============

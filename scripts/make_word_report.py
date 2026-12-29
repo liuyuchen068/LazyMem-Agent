@@ -151,7 +151,7 @@ def main():
     heading(doc, "摘要", 1)
     p(doc, "Mem0、A-Mem、MemoryOS 等长期记忆系统在每次交互后立即调用大模型，把原始对话抽取为事实或摘要。该“贪心式记忆固化”（eager consolidation）在 LongMemEval-S 上每对话可消耗超过 1,200K 个 GPT-4.1-mini token；写时压缩还会丢掉未来查询才需要的关键细节。本文研究相反的方向：写入阶段不做生成式压缩，查询阶段在严格预算内按需选择和组装可追溯的原始证据。", size=10.5)
     p(doc, f"我们实现了 LazyMem 记忆体与 SCOUT 失效驱动研究智能体。SCOUT 在 dev 100 题上完成 9 轮“假设—执行—切片诊断—接受/淘汰”迭代，最终冻结为 BM25 与本地 bge-micro-v2 向量的混合检索（权重 0.75）；查询规划、权重 0.85、会话多样性、邻接窗口均被记录为失败路径。最终系统在 400 道 held-out test 题上取得：turn-level evidence recall {pct(ret['final']['turn_recall'])}（BM25 基线 {pct(ret['base']['turn_recall'])}，相对提升 {pct(ret['final']['turn_recall']/ret['base']['turn_recall']-1)}），all-evidence rate {pct(ret['final']['all_evidence_rate'])}（基线 {pct(ret['base']['all_evidence_rate'])}）；在 100 道 held-out 问答上，端到端规则匹配准确率 {pct(qa['final']['rule_acc'])}（基线 {pct(qa['base']['rule_acc'])}，相对提升 {pct(qa['relative_rule_gain'])}，McNemar p = {qa['mcnemar_rule']['p']:.4g}）。", size=10.5)
-    p(doc, f"Token 账本上，LazyMem 的写入阶段生成式 LLM token 为 0；若把本地 BGE 编码也计入，平均每对话 {tok['lazymem_local_embedding_tokens_per_conv']/1000:.1f}K token，相对题目给出的 1,200K 基线下降 {pct(tok['build_reduction_including_local_embedding'])}。严格总预算下，查询输入+输出最大 {tok['lazymem_query_total_max']} token，低于 Mem0 的 1,277（1,268 输入 + 9 输出）。在 300 道 LoCoMo 检索复核中，turn recall 从 {pct(S['locomo']['bm25_baseline']['turn_recall'])} 升至 {pct(S['locomo']['lazymem_dense75']['turn_recall'])}。", size=10.5)
+    p(doc, f"Token 账本上，LazyMem 的写入阶段生成式 LLM token 为 0；若把本地 BGE 编码也计入，平均每对话 {tok['lazymem_local_embedding_tokens_per_conv']/1000:.1f}K token，相对题目给出的 1,200K 基线下降 {pct(tok['build_reduction_including_local_embedding'])}。严格总预算下，查询输入+输出最大 {tok['lazymem_query_total_max']} token，低于外部文献报告的 Mem0 1,277（1,268 输入 + 9 输出）。在 300 道 LoCoMo 检索复核中，turn recall 从 {pct(S['locomo']['bm25_baseline']['turn_recall'])} 升至 {pct(S['locomo']['lazymem_dense75']['turn_recall'])}。", size=10.5)
     p(doc, f"结论：构建 token 与查询 token 两个目标在明确口径下达成；同 reader 下证据召回显著提升，但端到端规则准确率仅从 {pct(qa['base']['rule_acc'])} 到 {pct(qa['final']['rule_acc'])}、McNemar p={qa['mcnemar_rule']['p']:.3g}，未达“+20%”目标。本机无法访问 GPT-4.1-mini，且 held-out 问答仅 100 题，因此尚不能宣称“相对公开 SOTA 精度提升 20%”已被独立验证。报告保留这一负结果，并给出可复现的扩展方案。", size=10.5)
     p(doc, "关键词：长期记忆；LLM Agent；Token 预算；证据检索；BM25；语义检索；智能体迭代；失败路径", size=9.5, color=GRAY)
     doc.add_page_break()
@@ -170,10 +170,11 @@ def main():
     add_table(doc,
               ["目标", "题目要求", "本报告检验方式"],
               [["写入 token", "相对 SOTA 降低 50%", "LLM token 与本地编码 token 分账；与题目给定 1,200K/对话比较"],
-               ["查询 token", "不额外增加", "严格总预算；与 Mem0 的 1,268 输入 + 9 输出 = 1,277 比较"],
+               ["查询 token", "不额外增加", "严格总预算；与外部文献的 Mem0 1,268 输入 + 9 输出 = 1,277 比较"],
                ["精度", "相对 SOTA 提升 20%", "同 reader 的 BM25 基线对比；公开 SOTA 对比受 reader 限制，单独标注"]],
               widths=[3.0, 4.3, 9.0])
     caption(doc, "表 1  技术诉求与本报告的口径。")
+    p(doc, "重要口径说明：题目原文只给出“Mem0 / A-Mem 写入 >1,200K”这一组实测数据，没有给出查询 token 的明细。本报告使用的“查询 1,268 输入 + 9 输出 = 1,277”来自 TierMem 论文（arXiv:2602.17913）对 Mem0 在 LongMemEval-S 上的外部评测，是作为“查询不增加”的保守参照，而不是题目原文规定。若采用不同的 SOTA 查询基线，只需同步调整查询上限，方法本身不变。", size=10, color=GRAY)
     doc.add_page_break()
 
     # ---------------- 2 ----------------
@@ -281,7 +282,7 @@ def main():
                ["LazyMem 写入 LLM token", "0", "写入阶段无生成式 LLM"],
                ["LazyMem 本地 BGE token", f"{tok['lazymem_local_embedding_tokens_total']/1e6:.1f}M 总 / {tok['lazymem_local_embedding_tokens_per_conv']/1e3:.1f}K/对话", "非生成式本地 encoder；含所有 turn 的编码"],
                ["写入下降（含本地编码）", pct(tok['build_reduction_including_local_embedding']), "相对 1,200K/对话"],
-               ["Mem0 查询总 token", "1,277", "1,268 输入 + 9 输出"],
+               ["Mem0 查询总 token（文献值）", "1,277", "1,268 输入 + 9 输出"],
                ["LazyMem 查询总 token", f"{tok['lazymem_query_total_max']} max / {tok['lazymem_query_total_avg']:.0f} avg", "含 48-token 输出预留"]],
               widths=[5.5, 5.2, 6.4])
     caption(doc, "表 8  Token 账本。生成式 token 与本地向量编码分开记账。")
