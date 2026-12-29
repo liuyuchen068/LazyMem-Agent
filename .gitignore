@@ -1,0 +1,22 @@
+# datasets and model weights are downloaded, not versioned
+data/*.json
+models/**/*.onnx
+models/**/*.gguf
+models/**/*.bin
+models/**/*.safetensors
+vendor/
+.cache/
+__pycache__/
+*.pyc
+
+# large local caches
+cache/*.npz
+cache/*.npy
+cache/locomo_bge_micro.*
+
+# exploratory JSONL (selected final artifacts are kept)
+results/dev_*.jsonl
+results/dev50_*.jsonl
+results/test100_ret_*.jsonl
+results/test100_*.jsonl
+results/analyze_stdout.txt

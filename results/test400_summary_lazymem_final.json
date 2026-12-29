@@ -1,0 +1,57 @@
+{
+  "n": 400,
+  "n_with_evidence": 383,
+  "turn_recall": 0.9016100957354221,
+  "session_recall": 0.9618363794604003,
+  "all_evidence_rate": 0.8537859007832899,
+  "avg_pack_tokens": 1098.99,
+  "avg_query_input_tokens": 1191.5825,
+  "avg_query_total_tokens": 1191.5825,
+  "max_query_input_tokens": 1195,
+  "planner_rate": 0.0,
+  "avg_planner_tokens": 0,
+  "by_type": {
+    "knowledge-update": {
+      "n": 59,
+      "turn_recall": 0.9830508474576272,
+      "session_recall": 1.0,
+      "all_evidence_rate": 0.9661016949152542,
+      "avg_pack_tokens": 1102.3389830508474
+    },
+    "multi-session": {
+      "n": 98,
+      "turn_recall": 0.8474489795918367,
+      "session_recall": 0.942687074829932,
+      "all_evidence_rate": 0.7244897959183674,
+      "avg_pack_tokens": 1101.4795918367347
+    },
+    "single-session-assistant": {
+      "n": 45,
+      "turn_recall": 0.9111111111111111,
+      "session_recall": 1.0,
+      "all_evidence_rate": 0.9111111111111111,
+      "avg_pack_tokens": 1080.1777777777777
+    },
+    "single-session-preference": {
+      "n": 24,
+      "turn_recall": 0.7708333333333334,
+      "session_recall": 0.9166666666666666,
+      "all_evidence_rate": 0.75,
+      "avg_pack_tokens": 1101.5
+    },
+    "single-session-user": {
+      "n": 51,
+      "turn_recall": 1.0,
+      "session_recall": 1.0,
+      "all_evidence_rate": 1.0,
+      "avg_pack_tokens": 1105.5098039215686
+    },
+    "temporal-reasoning": {
+      "n": 106,
+      "turn_recall": 0.8845911949685534,
+      "session_recall": 0.9339622641509434,
+      "all_evidence_rate": 0.839622641509434,
+      "avg_pack_tokens": 1098.2075471698113
+    }
+  }
+}

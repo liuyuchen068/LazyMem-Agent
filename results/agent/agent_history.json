@@ -1,0 +1,767 @@
+[
+  {
+    "round": 0,
+    "label": "bm25_baseline",
+    "hypothesis": "BM25 over raw turns is the strongest no-LLM baseline; establish the floor.",
+    "action": "baseline",
+    "accepted": true,
+    "score": 0.7672916666666666,
+    "decision": "accepted",
+    "failed_path": null,
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.0,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "bm25_baseline"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.7694444444444445,
+      "session_recall": 0.9020833333333333,
+      "all_evidence_rate": 0.6875,
+      "avg_pack_tokens": 1097.76,
+      "avg_query_input_tokens": 1191.36,
+      "avg_query_total_tokens": 1191.36,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8461538461538461,
+          "avg_pack_tokens": 1102
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.6728395061728395,
+          "session_recall": 0.8716049382716049,
+          "all_evidence_rate": 0.5185185185185185,
+          "avg_pack_tokens": 1100.6296296296296
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1078.090909090909
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.3333333333333333,
+          "session_recall": 0.5,
+          "all_evidence_rate": 0.3333333333333333,
+          "avg_pack_tokens": 1098.3333333333333
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.9230769230769231,
+          "avg_pack_tokens": 1106.4615384615386
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.7961538461538461,
+          "session_recall": 0.8871794871794871,
+          "all_evidence_rate": 0.6923076923076923,
+          "avg_pack_tokens": 1096.1923076923076
+        }
+      }
+    }
+  },
+  {
+    "round": 1,
+    "label": "bm25_planner",
+    "hypothesis": "The weakest slices are multi-session and preference questions; expand the query with a local LLM planner.",
+    "action": "query_planner",
+    "accepted": false,
+    "score": 0.7576996527777778,
+    "decision": "rejected: composite score did not improve; slice regressions: knowledge-update:-0.038",
+    "failed_path": "composite score did not improve; slice regressions: knowledge-update:-0.038",
+    "config": {
+      "evidence_budget": 1200,
+      "planner": true,
+      "dense_weight": 0.0,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "bm25_planner"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.7623263888888889,
+      "session_recall": 0.9065972222222223,
+      "all_evidence_rate": 0.6666666666666666,
+      "avg_pack_tokens": 995.69,
+      "avg_query_input_tokens": 1183.95,
+      "avg_query_total_tokens": 1191.54,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.47,
+      "avg_planner_tokens": 102.25,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 0.8846153846153846,
+          "session_recall": 0.9615384615384616,
+          "all_evidence_rate": 0.7692307692307693,
+          "avg_pack_tokens": 958.4615384615385
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.6845679012345679,
+          "session_recall": 0.8876543209876543,
+          "all_evidence_rate": 0.5185185185185185,
+          "avg_pack_tokens": 956.8888888888889
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1055.1818181818182
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.3333333333333333,
+          "session_recall": 0.6666666666666666,
+          "all_evidence_rate": 0.3333333333333333,
+          "avg_pack_tokens": 990.5
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.9230769230769231,
+          "avg_pack_tokens": 1057.2307692307693
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.7769230769230769,
+          "session_recall": 0.867948717948718,
+          "all_evidence_rate": 0.6538461538461539,
+          "avg_pack_tokens": 1000.3846153846154
+        }
+      }
+    }
+  },
+  {
+    "round": 2,
+    "label": "dense_35",
+    "hypothesis": "Add a local BGE semantic index to repair lexical gaps at zero write-time LLM cost.",
+    "action": "dense_weight",
+    "accepted": true,
+    "score": 0.8041666666666667,
+    "decision": "accepted",
+    "failed_path": null,
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.35,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_35"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.8069444444444445,
+      "session_recall": 0.9291666666666667,
+      "all_evidence_rate": 0.7291666666666666,
+      "avg_pack_tokens": 1097.56,
+      "avg_query_input_tokens": 1191.16,
+      "avg_query_total_tokens": 1191.16,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8461538461538461,
+          "avg_pack_tokens": 1102.6923076923076
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.7061728395061728,
+          "session_recall": 0.9049382716049382,
+          "all_evidence_rate": 0.5185185185185185,
+          "avg_pack_tokens": 1100.888888888889
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1078.1818181818182
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.5,
+          "session_recall": 0.6666666666666666,
+          "all_evidence_rate": 0.5,
+          "avg_pack_tokens": 1095.8333333333333
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.9230769230769231,
+          "avg_pack_tokens": 1104.6923076923076
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.8615384615384616,
+          "session_recall": 0.9141025641025641,
+          "all_evidence_rate": 0.8076923076923077,
+          "avg_pack_tokens": 1096.576923076923
+        }
+      }
+    }
+  },
+  {
+    "round": 3,
+    "label": "dense_50",
+    "hypothesis": "Line-search the dense weight (0.50); the previous weight changed the objective.",
+    "action": "dense_weight",
+    "accepted": true,
+    "score": 0.84625,
+    "decision": "accepted",
+    "failed_path": null,
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.5,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_50"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.8451388888888889,
+      "session_recall": 0.9625,
+      "all_evidence_rate": 0.78125,
+      "avg_pack_tokens": 1097.68,
+      "avg_query_input_tokens": 1191.28,
+      "avg_query_total_tokens": 1191.28,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8461538461538461,
+          "avg_pack_tokens": 1103.8461538461538
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.7679012345679013,
+          "session_recall": 0.9604938271604938,
+          "all_evidence_rate": 0.6296296296296297,
+          "avg_pack_tokens": 1100.111111111111
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1078.2727272727273
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.6666666666666666,
+          "session_recall": 0.8333333333333334,
+          "all_evidence_rate": 0.6666666666666666,
+          "avg_pack_tokens": 1096.5
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1105.5384615384614
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.8615384615384616,
+          "session_recall": 0.941025641025641,
+          "all_evidence_rate": 0.8076923076923077,
+          "avg_pack_tokens": 1096.7692307692307
+        }
+      }
+    }
+  },
+  {
+    "round": 4,
+    "label": "dense_65",
+    "hypothesis": "Line-search the dense weight (0.65); the previous weight changed the objective.",
+    "action": "dense_weight",
+    "accepted": true,
+    "score": 0.8888975694444444,
+    "decision": "accepted",
+    "failed_path": null,
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.65,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_65"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.8842013888888889,
+      "session_recall": 0.9784722222222222,
+      "all_evidence_rate": 0.84375,
+      "avg_pack_tokens": 1098.2,
+      "avg_query_input_tokens": 1191.8,
+      "avg_query_total_tokens": 1191.8,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1104.6153846153845
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.8574074074074074,
+          "session_recall": 0.980246913580247,
+          "all_evidence_rate": 0.7407407407407407,
+          "avg_pack_tokens": 1100.851851851852
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1078.3636363636363
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.6666666666666666,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.6666666666666666,
+          "avg_pack_tokens": 1098.1666666666667
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1104.7692307692307
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.8743589743589744,
+          "session_recall": 0.941025641025641,
+          "all_evidence_rate": 0.8461538461538461,
+          "avg_pack_tokens": 1096.5384615384614
+        }
+      }
+    }
+  },
+  {
+    "round": 5,
+    "label": "dense_75",
+    "hypothesis": "Line-search the dense weight (0.75); the previous weight changed the objective.",
+    "action": "dense_weight",
+    "accepted": true,
+    "score": 0.900842013888889,
+    "decision": "accepted",
+    "failed_path": null,
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.75,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_75"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.9001736111111112,
+      "session_recall": 0.9840277777777777,
+      "all_evidence_rate": 0.8541666666666666,
+      "avg_pack_tokens": 1098.3,
+      "avg_query_input_tokens": 1191.9,
+      "avg_query_total_tokens": 1191.9,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1104.6923076923076
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.8771604938271604,
+          "session_recall": 0.9876543209876543,
+          "all_evidence_rate": 0.7777777777777778,
+          "avg_pack_tokens": 1100.7037037037037
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1076.3636363636363
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.6666666666666666,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.6666666666666666,
+          "avg_pack_tokens": 1098.5
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1105.923076923077
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.9128205128205128,
+          "session_recall": 0.9538461538461539,
+          "all_evidence_rate": 0.8461538461538461,
+          "avg_pack_tokens": 1097.3461538461538
+        }
+      }
+    }
+  },
+  {
+    "round": 6,
+    "label": "dense_85",
+    "hypothesis": "Line-search the dense weight (0.85); the previous weight changed the objective.",
+    "action": "dense_weight",
+    "accepted": false,
+    "score": 0.8687065972222223,
+    "decision": "rejected: composite score did not improve; slice regressions: knowledge-update:-0.077, single-session-assistant:-0.545",
+    "failed_path": "composite score did not improve; slice regressions: knowledge-update:-0.077, single-session-assistant:-0.545",
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.85,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_85"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.8602430555555556,
+      "session_recall": 0.9861111111111112,
+      "all_evidence_rate": 0.8125,
+      "avg_pack_tokens": 1098.02,
+      "avg_query_input_tokens": 1191.62,
+      "avg_query_total_tokens": 1191.62,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 0.9230769230769231,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.9230769230769231,
+          "avg_pack_tokens": 1102.4615384615386
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.9080246913580247,
+          "session_recall": 0.9876543209876543,
+          "all_evidence_rate": 0.7777777777777778,
+          "avg_pack_tokens": 1100.2962962962963
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.2727272727272727,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.2727272727272727,
+          "avg_pack_tokens": 1077.6363636363637
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1099.8333333333333
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1107.3846153846155
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.9256410256410257,
+          "session_recall": 0.9615384615384616,
+          "all_evidence_rate": 0.8846153846153846,
+          "avg_pack_tokens": 1096.1923076923076
+        }
+      }
+    }
+  },
+  {
+    "round": 7,
+    "label": "dense_75_session_diversity",
+    "hypothesis": "Multi-session recall is still below single-session recall; force coverage across sessions.",
+    "action": "session_diversity",
+    "accepted": false,
+    "score": 0.900842013888889,
+    "decision": "rejected: composite score did not improve; slice regressions: none",
+    "failed_path": "composite score did not improve; slice regressions: none",
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.75,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": true,
+      "update_prior": 0.0,
+      "neighbor": 0,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_75_session_diversity"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.9001736111111112,
+      "session_recall": 0.9840277777777777,
+      "all_evidence_rate": 0.8541666666666666,
+      "avg_pack_tokens": 1098.39,
+      "avg_query_input_tokens": 1191.99,
+      "avg_query_total_tokens": 1191.99,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1104.6923076923076
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.8771604938271604,
+          "session_recall": 0.9876543209876543,
+          "all_evidence_rate": 0.7777777777777778,
+          "avg_pack_tokens": 1100.7037037037037
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.8181818181818182,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.8181818181818182,
+          "avg_pack_tokens": 1077.6363636363637
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.6666666666666666,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.6666666666666666,
+          "avg_pack_tokens": 1098.5
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 1.0,
+          "session_recall": 1.0,
+          "all_evidence_rate": 1.0,
+          "avg_pack_tokens": 1106
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.9128205128205128,
+          "session_recall": 0.9538461538461539,
+          "all_evidence_rate": 0.8461538461538461,
+          "avg_pack_tokens": 1097.1153846153845
+        }
+      }
+    }
+  },
+  {
+    "round": 8,
+    "label": "dense_75_neighbor",
+    "hypothesis": "Assistant and preference evidence may need surrounding turns; add local neighbours.",
+    "action": "neighbor_context",
+    "accepted": false,
+    "score": 0.38046006944444444,
+    "decision": "rejected: composite score did not improve; slice regressions: knowledge-update:-0.692, multi-session:-0.601, single-session-assistant:-0.091, single-session-preference:-0.667, single-session-user:-0.308, temporal-reasoning:-0.483",
+    "failed_path": "composite score did not improve; slice regressions: knowledge-update:-0.692, multi-session:-0.601, single-session-assistant:-0.091, single-session-preference:-0.667, single-session-user:-0.308, temporal-reasoning:-0.483",
+    "config": {
+      "evidence_budget": 1200,
+      "planner": false,
+      "dense_weight": 0.75,
+      "role_prior": 0.0,
+      "preference_prior": 0.0,
+      "session_diversity": false,
+      "update_prior": 0.0,
+      "neighbor": 1,
+      "order_by_date": false,
+      "max_per_session": 0,
+      "recency_weight": 0.0,
+      "assistant_dense_weight": null,
+      "preference_dense_weight": null,
+      "multi_dense_weight": null,
+      "dense_model": "bge-micro-v2",
+      "label": "dense_75_neighbor"
+    },
+    "metrics": {
+      "n": 100,
+      "n_with_evidence": 96,
+      "turn_recall": 0.4126736111111111,
+      "session_recall": 0.5545138888888889,
+      "all_evidence_rate": 0.23958333333333334,
+      "avg_pack_tokens": 1079.61,
+      "avg_query_input_tokens": 1173.21,
+      "avg_query_total_tokens": 1173.21,
+      "max_query_input_tokens": 1195,
+      "planner_rate": 0.0,
+      "avg_planner_tokens": 0,
+      "by_type": {
+        "knowledge-update": {
+          "n": 13,
+          "turn_recall": 0.3076923076923077,
+          "session_recall": 0.4230769230769231,
+          "all_evidence_rate": 0.0,
+          "avg_pack_tokens": 1080.3846153846155
+        },
+        "multi-session": {
+          "n": 27,
+          "turn_recall": 0.2759259259259259,
+          "session_recall": 0.37777777777777777,
+          "all_evidence_rate": 0.037037037037037035,
+          "avg_pack_tokens": 1078.148148148148
+        },
+        "single-session-assistant": {
+          "n": 11,
+          "turn_recall": 0.7272727272727273,
+          "session_recall": 1.0,
+          "all_evidence_rate": 0.7272727272727273,
+          "avg_pack_tokens": 1069.1818181818182
+        },
+        "single-session-preference": {
+          "n": 6,
+          "turn_recall": 0.0,
+          "session_recall": 0.16666666666666666,
+          "all_evidence_rate": 0.0,
+          "avg_pack_tokens": 1087
+        },
+        "single-session-user": {
+          "n": 13,
+          "turn_recall": 0.6923076923076923,
+          "session_recall": 0.9230769230769231,
+          "all_evidence_rate": 0.6923076923076923,
+          "avg_pack_tokens": 1084.923076923077
+        },
+        "temporal-reasoning": {
+          "n": 26,
+          "turn_recall": 0.42948717948717946,
+          "session_recall": 0.5205128205128206,
+          "all_evidence_rate": 0.19230769230769232,
+          "avg_pack_tokens": 1079.5384615384614
+        }
+      }
+    }
+  }
+]

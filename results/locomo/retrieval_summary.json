@@ -1,0 +1,95 @@
+{
+  "bm25_baseline": {
+    "n": 300,
+    "n_with_evidence": 298,
+    "turn_recall": 0.6785859981576523,
+    "session_recall": 0.9619686800894856,
+    "all_evidence_rate": 0.6342281879194631,
+    "avg_pack_tokens": 1146.9533333333334,
+    "avg_query_input_tokens": 1253.8366666666666,
+    "by_category": {
+      "adversarial": {
+        "n": 67,
+        "turn_recall": 0.7089552238805971
+      },
+      "multi-hop": {
+        "n": 43,
+        "turn_recall": 0.4007751937984496
+      },
+      "open-domain": {
+        "n": 13,
+        "turn_recall": 0.3834841628959276
+      },
+      "single-hop": {
+        "n": 127,
+        "turn_recall": 0.7506561679790026
+      },
+      "temporal": {
+        "n": 48,
+        "turn_recall": 0.7743055555555555
+      }
+    }
+  },
+  "lazymem_dense75": {
+    "n": 300,
+    "n_with_evidence": 298,
+    "turn_recall": 0.7061027766811422,
+    "session_recall": 0.9741610738255034,
+    "all_evidence_rate": 0.6543624161073825,
+    "avg_pack_tokens": 1147.1633333333334,
+    "avg_query_input_tokens": 1254.0466666666666,
+    "by_category": {
+      "adversarial": {
+        "n": 67,
+        "turn_recall": 0.664179104477612
+      },
+      "multi-hop": {
+        "n": 43,
+        "turn_recall": 0.45193798449612405
+      },
+      "open-domain": {
+        "n": 13,
+        "turn_recall": 0.46040723981900455
+      },
+      "single-hop": {
+        "n": 127,
+        "turn_recall": 0.8018372703412073
+      },
+      "temporal": {
+        "n": 48,
+        "turn_recall": 0.8055555555555555
+      }
+    }
+  },
+  "lazymem_dense75_div": {
+    "n": 300,
+    "n_with_evidence": 298,
+    "turn_recall": 0.7061027766811422,
+    "session_recall": 0.9741610738255034,
+    "all_evidence_rate": 0.6543624161073825,
+    "avg_pack_tokens": 1147.16,
+    "avg_query_input_tokens": 1254.0433333333333,
+    "by_category": {
+      "adversarial": {
+        "n": 67,
+        "turn_recall": 0.664179104477612
+      },
+      "multi-hop": {
+        "n": 43,
+        "turn_recall": 0.45193798449612405
+      },
+      "open-domain": {
+        "n": 13,
+        "turn_recall": 0.46040723981900455
+      },
+      "single-hop": {
+        "n": 127,
+        "turn_recall": 0.8018372703412073
+      },
+      "temporal": {
+        "n": 48,
+        "turn_recall": 0.8055555555555555
+      }
+    }
+  }
+}

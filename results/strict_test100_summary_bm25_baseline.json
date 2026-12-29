@@ -1,0 +1,51 @@
+{
+  "n": 100,
+  "rule_acc": 0.48,
+  "judge_acc": 0.48,
+  "token_f1": 0.16843373508442921,
+  "avg_latency_s": 11.43335548400879,
+  "by_type": {
+    "knowledge-update": {
+      "n": 16,
+      "rule_acc": 0.8125,
+      "judge_acc": 0.5625,
+      "token_f1": 0.24962846321205454,
+      "avg_latency_s": 19.309843808412552
+    },
+    "multi-session": {
+      "n": 26,
+      "rule_acc": 0.3076923076923077,
+      "judge_acc": 0.38461538461538464,
+      "token_f1": 0.05297644675081571,
+      "avg_latency_s": 2.4229142299065223
+    },
+    "single-session-assistant": {
+      "n": 11,
+      "rule_acc": 0.9090909090909091,
+      "judge_acc": 0.7272727272727273,
+      "token_f1": 0.4629699557929223,
+      "avg_latency_s": 20.538259116086092
+    },
+    "single-session-preference": {
+      "n": 6,
+      "rule_acc": 0,
+      "judge_acc": 0.16666666666666666,
+      "token_f1": 0.06438447442945194,
+      "avg_latency_s": 2.338737646738688
+    },
+    "single-session-user": {
+      "n": 14,
+      "rule_acc": 0.7142857142857143,
+      "judge_acc": 0.6428571428571429,
+      "token_f1": 0.23985260770975056,
+      "avg_latency_s": 2.0064392941338673
+    },
+    "temporal-reasoning": {
+      "n": 27,
+      "rule_acc": 0.25925925925925924,
+      "judge_acc": 0.4074074074074074,
+      "token_f1": 0.09759324493679539,
+      "avg_latency_s": 18.642179674572414
+    }
+  }
+}

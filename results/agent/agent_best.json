@@ -1,0 +1,85 @@
+{
+  "round": 5,
+  "label": "dense_75",
+  "hypothesis": "Line-search the dense weight (0.75); the previous weight changed the objective.",
+  "action": "dense_weight",
+  "accepted": true,
+  "score": 0.900842013888889,
+  "decision": "accepted",
+  "failed_path": null,
+  "config": {
+    "evidence_budget": 1200,
+    "planner": false,
+    "dense_weight": 0.75,
+    "role_prior": 0.0,
+    "preference_prior": 0.0,
+    "session_diversity": false,
+    "update_prior": 0.0,
+    "neighbor": 0,
+    "order_by_date": false,
+    "max_per_session": 0,
+    "recency_weight": 0.0,
+    "assistant_dense_weight": null,
+    "preference_dense_weight": null,
+    "multi_dense_weight": null,
+    "dense_model": "bge-micro-v2",
+    "label": "dense_75"
+  },
+  "metrics": {
+    "n": 100,
+    "n_with_evidence": 96,
+    "turn_recall": 0.9001736111111112,
+    "session_recall": 0.9840277777777777,
+    "all_evidence_rate": 0.8541666666666666,
+    "avg_pack_tokens": 1098.3,
+    "avg_query_input_tokens": 1191.9,
+    "avg_query_total_tokens": 1191.9,
+    "max_query_input_tokens": 1195,
+    "planner_rate": 0.0,
+    "avg_planner_tokens": 0,
+    "by_type": {
+      "knowledge-update": {
+        "n": 13,
+        "turn_recall": 1.0,
+        "session_recall": 1.0,
+        "all_evidence_rate": 1.0,
+        "avg_pack_tokens": 1104.6923076923076
+      },
+      "multi-session": {
+        "n": 27,
+        "turn_recall": 0.8771604938271604,
+        "session_recall": 0.9876543209876543,
+        "all_evidence_rate": 0.7777777777777778,
+        "avg_pack_tokens": 1100.7037037037037
+      },
+      "single-session-assistant": {
+        "n": 11,
+        "turn_recall": 0.8181818181818182,
+        "session_recall": 1.0,
+        "all_evidence_rate": 0.8181818181818182,
+        "avg_pack_tokens": 1076.3636363636363
+      },
+      "single-session-preference": {
+        "n": 6,
+        "turn_recall": 0.6666666666666666,
+        "session_recall": 1.0,
+        "all_evidence_rate": 0.6666666666666666,
+        "avg_pack_tokens": 1098.5
+      },
+      "single-session-user": {
+        "n": 13,
+        "turn_recall": 1.0,
+        "session_recall": 1.0,
+        "all_evidence_rate": 1.0,
+        "avg_pack_tokens": 1105.923076923077
+      },
+      "temporal-reasoning": {
+        "n": 26,
+        "turn_recall": 0.9128205128205128,
+        "session_recall": 0.9538461538461539,
+        "all_evidence_rate": 0.8461538461538461,
+        "avg_pack_tokens": 1097.3461538461538
+      }
+    }
+  }
+}
