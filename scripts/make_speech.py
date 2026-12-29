@@ -37,7 +37,7 @@ def main():
     p(doc, "LazyMem-SCOUT", size=16, bold=True, color=BLUE, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=4)
     p(doc, "汇报讲稿", size=28, bold=True, color=DARK, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=8)
     p(doc, "长期运行 LLM Agent 的高效记忆构建和查询", size=14, color=GRAY, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=24)
-    p(doc, f"共 14 页  ·  预计 {total//60} 分 {total%60} 秒  ·  不含提问", size=12, color=RED, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=24)
+    p(doc, f"共 {len(SLIDES)} 页  ·  预计 {total//60} 分 {total%60} 秒  ·  不含提问", size=12, color=RED, align=WD_ALIGN_PARAGRAPH.CENTER, space_after=24)
     p(doc, "使用说明：正文可以直接照读；【动作】是演讲时的手势或停顿提示，不用念出来。"
            "建议先在每页开头用一两秒看图，再开口；数字不要抢，宁可慢半拍。", size=10.5, color=GRAY, space_after=20)
 

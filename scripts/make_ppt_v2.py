@@ -309,9 +309,39 @@ def main():
         "没直接 fork 现成数学智能体，而是把它改造成记忆算法的实验工具。",
         size=14.5, color=MUTED, align=PP_ALIGN.CENTER, spacing=1.08)
 
-    # ============ 7 failure path ============
+    # ============ 7 model split ============
     s = prs.slides.add_slide(blank)
-    header(s, "PART 2  ·  进展成果", "失败也要留下证据", 7)
+    header(s, "PART 2  ·  进展成果", "模型分工：不同任务，用不同模型", 7)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "没有万能模型：读、规划、索引、研究实验各用合适的模型；写入阶段不调生成式 LLM。", size=18.5, color=MUTED)
+    shape(s, 0.6, 1.95, 12.12, 0.44, NAVY, line=None, margin=0.1)
+    for x, label in [(0.78, "任务"), (2.62, "模型"), (5.68, "为什么这样选"), (10.92, "状态")]:
+        txt(s, x, 2.03, 3.8, 0.3, label, size=14.5, bold=True, color=WHITE)
+    rows = [
+        ("读证据、写答案\n并打分", "Qwen3-4B-Instruct-2507\nQ4_K_M · llama.cpp",
+         "要读懂约 1,200 token 证据，并在 ≤48 token 内作答；4B 是 8GB 显存内可用的更强 reader。", "启用\nreader + judge", TEAL),
+        ("查询规划\n（失败分支）", "Qwen2.5-3B-Instruct",
+         "只把问题改写成检索词，任务短、要快；3B 足够。实测多花约 100 token 却无增益，最终禁用。", "禁用", CORAL),
+        ("语义索引", "bge-micro-v2\n384 维 ONNX",
+         "只算语义相似度，不生成文字；本地编码比调用 LLM 做检索便宜。", "启用", TEAL),
+        ("研究实验", "SCOUT\n（规则闭环）",
+         "读指标、提改动、接受或淘汰；不接 LLM，结果可稳定复现。", "启用", TEAL),
+    ]
+    for i, (task, model, why, status, status_color) in enumerate(rows):
+        y = 2.45 + i * 0.87
+        shape(s, 0.6, y, 12.12, 0.80, PALE if i % 2 == 0 else SKY, line=LINE, margin=0.1)
+        txt(s, 0.78, y + 0.12, 1.72, 0.56, task, size=15, bold=True, color=INK)
+        txt(s, 2.62, y + 0.10, 2.9, 0.6, model, size=13.5, bold=True, color=NAVY)
+        txt(s, 5.68, y + 0.08, 5.0, 0.64, why, size=13.5, color=INK, spacing=1.1)
+        txt(s, 10.92, y + 0.16, 1.65, 0.45, status, size=13.5, bold=True, color=status_color)
+    shape(s, 0.6, 6.13, 12.12, 0.62, PALE_GOLD, line=None)
+    txt(s, 0.8, 6.22, 11.75, 0.46,
+        "为什么不用 GPT-4.1-mini？本机没有 API，8GB 显存内 4B 是能跑的更强 reader。\n"
+        "代价：reader 与 judge 同模型可能有自评偏差，所以规则匹配才是主指标。",
+        size=12.5, color=INK, align=PP_ALIGN.CENTER, spacing=1.08)
+
+    # ============ 8 failure path ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "失败也要留下证据", 8)
     txt(s, 0.62, 1.48, 12.0, 0.38, "每条失败路径都要写清楚：卡在哪一步、精确数值是多少、障碍属于哪类。", size=18.5, color=MUTED)
     shape(s, 0.6, 1.98, 7.25, 2.95, RGBColor(0x16, 0x22, 0x2E), margin=0.18)
     txt(s, 0.85, 2.15, 6.7, 0.3, "failed_path  /  round 8", size=14, bold=True, color=ACCENT_LIGHT, font=MONO)
@@ -339,7 +369,7 @@ def main():
 
     # ============ 8 iterations ============
     s = prs.slides.add_slide(blank)
-    header(s, "PART 2  ·  进展成果", "9 轮迭代：从 0.769 到 0.900", 8)
+    header(s, "PART 2  ·  进展成果", "9 轮迭代：从 0.769 到 0.900", 9)
     cats = [str(i) for i in range(9)]
     tr = [r["metrics"]["turn_recall"] for r in HIST]
     ae = [r["metrics"]["all_evidence_rate"] for r in HIST]
@@ -357,7 +387,7 @@ def main():
 
     # ============ 9 weight ablation ============
     s = prs.slides.add_slide(blank)
-    header(s, "PART 2  ·  进展成果", "语义不是越多越好：0.75 是拐点", 9)
+    header(s, "PART 2  ·  进展成果", "语义不是越多越好：0.75 是拐点", 10)
     txt(s, 0.62, 1.48, 12.0, 0.38, "把稠密向量的权重从 0.35 扫到 0.85；0.75 后，助手证据开始崩塌。", size=18.5, color=MUTED)
     dense_rounds = [r for r in HIST if r["label"] in {"dense_35", "dense_50", "dense_65", "dense_75", "dense_85"}]
     weights = [r["config"]["dense_weight"] for r in dense_rounds]
@@ -373,7 +403,7 @@ def main():
 
     # ============ 10 retrieval wins ============
     s = prs.slides.add_slide(blank)
-    header(s, "PART 2  ·  进展成果", "证据找得更多了", 10)
+    header(s, "PART 2  ·  进展成果", "证据找得更多了", 11)
     txt(s, 0.62, 1.48, 12.0, 0.38, "test 400 题：在同样的证据 token 预算下，LazyMem 把该找的 turn 找出来更多。", size=18.5, color=MUTED)
     cards = [("turn recall", 0.7544, 0.9016, "证据覆盖率", SKY, NAVY),
              ("all-evidence", 0.6684, 0.8538, "所有证据都找齐", PALE_GREEN, TEAL)]
@@ -393,7 +423,7 @@ def main():
 
     # ============ 11 qa bottleneck ============
     s = prs.slides.add_slide(blank)
-    header(s, "PART 2  ·  进展成果", "但答案没有变好：reader 瓶颈", 11)
+    header(s, "PART 2  ·  进展成果", "但答案没有变好：reader 瓶颈", 12)
     txt(s, 0.62, 1.48, 12.0, 0.38, "检索赢了，问答没赢。多找到的证据，本地 4B reader 没有用起来。", size=18.5, color=MUTED)
     shape(s, 0.6, 2.0, 5.75, 2.85, PALE_CORAL, line=None, margin=0.2)
     txt(s, 0.85, 2.14, 5.2, 0.35, "规则 QA 准确率（held-out 100）", size=16, bold=True, color=CORAL)
@@ -418,7 +448,7 @@ def main():
 
     # ============ 12 math recap ============
     s = prs.slides.add_slide(blank)
-    header(s, "PART 2  ·  进展成果", "三条命题，把算法选择讲清楚", 12)
+    header(s, "PART 2  ·  进展成果", "三条命题，把算法选择讲清楚", 13)
     txt(s, 0.62, 1.48, 12.0, 0.38, "它们不是装饰性的理论，而是直接决定了「不写摘要、查询时按预算找证据」的设计。", size=18.5, color=MUTED)
     props = [("01", "写时丢失", "f 不是单射\n⇒ 存在永远答不对的查询", SKY, NAVY, "摘要无法保证保留未来需要的细节"),
              ("02", "容量上界", "W(G) > B\n⇒ 谁也无法覆盖全部证据", PALE_GOLD, GOLD, "先看预算够不够，再谈检索算法"),
@@ -436,7 +466,7 @@ def main():
 
     # ============ 13 conclusion ============
     s = prs.slides.add_slide(blank)
-    header(s, "SUMMARY  ·  总结", "两个 token 目标达成，精度目标未达成", 13)
+    header(s, "SUMMARY  ·  总结", "两个 token 目标达成，精度目标未达成", 14)
     cards = [("✓", "写入 token", "−91.5%", "LLM 写入 = 0", PALE_GREEN, TEAL),
              ("✓", "查询 token", "1,254", "max < 1,277", PALE_GREEN, TEAL),
              ("✗", "精度 +20%", "+2.1%", "p = 1.0，未显著", PALE_CORAL, CORAL)]
