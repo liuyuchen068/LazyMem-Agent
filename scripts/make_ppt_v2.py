@@ -1,0 +1,465 @@
+"""A larger-type, redesigned 14-slide deck. Overwrites docs/汇报_LazyMem-SCOUT.pptx."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from pptx import Presentation
+from pptx.chart.data import CategoryChartData
+from pptx.dml.color import RGBColor
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION, XL_LABEL_POSITION
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.util import Inches, Pt
+
+ROOT = Path(__file__).resolve().parents[1]
+S = json.loads((ROOT / "results" / "final_result_summary.json").read_text(encoding="utf-8"))
+QA, RET, TOK = S["qa"], S["retrieval"], S["tokens"]
+HIST = json.loads((ROOT / "results" / "agent" / "agent_history.json").read_text(encoding="utf-8"))
+
+FONT = "Microsoft YaHei"
+MONO = "Consolas"
+INK = RGBColor(0x12, 0x1B, 0x26)
+NAVY = RGBColor(0x12, 0x3B, 0x5D)
+NAVY2 = RGBColor(0x1D, 0x4E, 0x76)
+TEAL = RGBColor(0x0F, 0x76, 0x6E)
+GOLD = RGBColor(0xD9, 0x9A, 0x2B)
+CORAL = RGBColor(0xC2, 0x41, 0x0C)
+MUTED = RGBColor(0x60, 0x6B, 0x7A)
+WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+SKY = RGBColor(0xE9, 0xF2, 0xF9)
+PALE = RGBColor(0xF4, 0xF7, 0xFA)
+PALE_GOLD = RGBColor(0xFF, 0xF6, 0xDD)
+PALE_CORAL = RGBColor(0xFD, 0xEC, 0xE7)
+PALE_GREEN = RGBColor(0xE7, 0xF3, 0xEC)
+LINE = RGBColor(0xD9, 0xE2, 0xEA)
+
+
+def pct(x, d=0):
+    return f"{100 * x:.{d}f}%"
+
+
+def txt(slide, x, y, w, h, text, size=18, bold=False, color=INK, align=PP_ALIGN.LEFT,
+        font=FONT, valign=MSO_ANCHOR.TOP, italic=False, spacing=1.05, margin=0):
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = box.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(margin)
+    tf.margin_top = tf.margin_bottom = Inches(margin)
+    tf.vertical_anchor = valign
+    for i, line in enumerate(str(text).split("\n")):
+        par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        par.alignment = align
+        par.line_spacing = spacing
+        par.space_after = Pt(0)
+        r = par.add_run(); r.text = line
+        r.font.name = font; r.font.size = Pt(size); r.font.bold = bold
+        r.font.italic = italic; r.font.color.rgb = color
+    return box
+
+
+def shape(slide, x, y, w, h, fill, line=None, kind=MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.08,
+          text=None, size=18, bold=False, color=INK, align=PP_ALIGN.LEFT,
+          valign=MSO_ANCHOR.MIDDLE, margin=0.12, font=FONT):
+    shp = slide.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
+    shp.fill.solid(); shp.fill.fore_color.rgb = fill
+    if line is None:
+        shp.line.fill.background()
+    else:
+        shp.line.color.rgb = line; shp.line.width = Pt(1.0)
+    if radius and kind == MSO_SHAPE.ROUNDED_RECTANGLE:
+        try:
+            shp.adjustments[0] = radius
+        except Exception:
+            pass
+    if text is not None:
+        tf = shp.text_frame
+        tf.word_wrap = True
+        tf.margin_left = tf.margin_right = Inches(margin)
+        tf.margin_top = tf.margin_bottom = Inches(0.04)
+        tf.vertical_anchor = valign
+        for i, line_text in enumerate(str(text).split("\n")):
+            par = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+            par.alignment = align; par.space_after = Pt(0); par.line_spacing = 1.03
+            r = par.add_run(); r.text = line_text
+            r.font.name = font; r.font.size = Pt(size); r.font.bold = bold; r.font.color.rgb = color
+    return shp
+
+
+def arrow(slide, x, y, w=0.3, h=0.3, color=MUTED):
+    shp = slide.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x), Inches(y), Inches(w), Inches(h))
+    shp.fill.solid(); shp.fill.fore_color.rgb = color; shp.line.fill.background()
+    return shp
+
+
+def line(slide, x, y, w, color=LINE, height=0.015):
+    shape(slide, x, y, w, height, color, kind=MSO_SHAPE.RECTANGLE)
+
+
+def footer(slide, page):
+    line(slide, 0.55, 7.05, 12.25, color=RGBColor(0xE6, 0xEC, 0xF2), height=0.012)
+    txt(slide, 0.55, 7.13, 8.6, 0.25, "LazyMem-SCOUT  ·  github.com/liuyuchen068/LazyMem-Agent",
+        size=9, color=MUTED)
+    txt(slide, 12.15, 7.11, 0.65, 0.25, str(page), size=10, color=MUTED, align=PP_ALIGN.RIGHT)
+
+
+def header(slide, part, title, page):
+    txt(slide, 0.55, 0.25, 9.6, 0.28, part, size=11.5, bold=True, color=GOLD)
+    txt(slide, 0.55, 0.62, 12.2, 0.65, title, size=30, bold=True, color=INK, font="SimHei")
+    line(slide, 0.55, 1.33, 12.25)
+    footer(slide, page)
+
+
+def notes(slide, text):
+    slide.notes_slide.notes_text_frame.text = text
+
+
+def add_chart(slide, x, y, w, h, cats, series, colors, ymin=0, ymax=1, fmt="0.00",
+              legend=True, num_fmt="0.00", ytitle=None, label_position=XL_LABEL_POSITION.ABOVE):
+    data = CategoryChartData()
+    data.categories = cats
+    for name, vals in series:
+        data.add_series(name, vals)
+    gf = slide.shapes.add_chart(XL_CHART_TYPE.LINE_MARKERS, Inches(x), Inches(y), Inches(w), Inches(h), data)
+    ch = gf.chart
+    ch.has_title = False
+    ch.has_legend = legend
+    if legend:
+        ch.legend.position = XL_LEGEND_POSITION.BOTTOM
+        ch.legend.include_in_layout = False
+        ch.legend.font.size = Pt(12); ch.legend.font.name = FONT
+    ch.font.name = FONT; ch.font.size = Pt(12); ch.font.color.rgb = INK
+    ch.value_axis.minimum_scale = ymin; ch.value_axis.maximum_scale = ymax
+    ch.value_axis.tick_labels.font.size = Pt(11)
+    ch.category_axis.tick_labels.font.size = Pt(11)
+    ch.plots[0].has_data_labels = True
+    p = ch.plots[0]
+    dl = p.data_labels
+    dl.number_format = num_fmt
+    dl.number_format_is_linked = False
+    dl.position = label_position
+    dl.font.size = Pt(9)
+    for i, ser in enumerate(ch.series):
+        ser.format.line.color.rgb = colors[i]
+        ser.format.line.width = Pt(2.3)
+        ser.marker.style = 8
+        ser.marker.format.fill.solid(); ser.marker.format.fill.fore_color.rgb = colors[i]
+        ser.marker.format.line.color.rgb = colors[i]
+    ch.value_axis.has_major_gridlines = True
+    ch.value_axis.major_gridlines.format.line.color.rgb = RGBColor(0xE6, 0xEC, 0xF2)
+    return ch
+
+
+def main():
+    prs = Presentation()
+    prs.slide_width = Inches(13.333)
+    prs.slide_height = Inches(7.5)
+    blank = prs.slide_layouts[6]
+
+    # ============ 1 cover ============
+    s = prs.slides.add_slide(blank)
+    shape(s, 0, 0, 13.333, 7.5, RGBColor(0x0B, 0x1F, 0x33), kind=MSO_SHAPE.RECTANGLE)
+    # quiet decorative geometry
+    shape(s, 9.7, -1.2, 4.6, 4.6, RGBColor(0x10, 0x2D, 0x47), kind=MSO_SHAPE.OVAL)
+    shape(s, 11.3, 2.2, 2.9, 2.9, RGBColor(0x13, 0x36, 0x52), kind=MSO_SHAPE.OVAL)
+    shape(s, 0, 0, 13.333, 0.09, GOLD, kind=MSO_SHAPE.RECTANGLE)
+    txt(s, 0.8, 0.75, 8.0, 0.35, "人工智能与数学  ·  研究汇报", size=14, bold=True, color=GOLD)
+    shape(s, 0.82, 1.48, 0.08, 2.0, GOLD, kind=MSO_SHAPE.RECTANGLE)
+    txt(s, 1.12, 1.38, 11.3, 1.8, "长期运行 AI Agent 的\n高效记忆构建和查询", size=40, bold=True,
+        color=WHITE, font="SimHei", spacing=1.02)
+    txt(s, 1.15, 3.38, 10.5, 0.45, "LazyMem-SCOUT", size=22, bold=True, color=GOLD)
+    txt(s, 1.15, 3.9, 11.2, 0.45, "从「写前压缩」到「查询时证据预算分配」", size=18, color=RGBColor(0xD7, 0xE3, 0xEC))
+    # three tiny stat pills
+    data = [("0", "写入 LLM token"), ("1,268", "查询预算"), ("9", "轮迭代")]
+    for i, (num, lab) in enumerate(data):
+        x = 1.15 + i * 2.65
+        shape(s, x, 5.0, 2.3, 1.05, RGBColor(0x12, 0x30, 0x4B), line=RGBColor(0x24, 0x4B, 0x66), margin=0.1)
+        txt(s, x + 0.16, 5.12, 1.75, 0.45, num, size=21, bold=True, color=GOLD)
+        txt(s, x + 0.16, 5.55, 2.0, 0.25, lab, size=10.5, color=RGBColor(0xBA, 0xCB, 0xD8))
+    txt(s, 1.15, 6.55, 10.7, 0.3, "汇报人：liuyuchen068     2026 年 12 月 29 日", size=12.5, color=RGBColor(0xD7, 0xE3, 0xEC))
+    txt(s, 1.15, 6.92, 10.7, 0.3, "github.com/liuyuchen068/LazyMem-Agent", size=11, color=RGBColor(0x8F, 0xB7, 0xCE))
+    notes(s, "开场：今天汇报的是一个非常实际的问题——AI 助手怎样在长期使用中记住用户，同时不把 token 和成本烧光。")
+
+    # ============ 2 why hard ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 1  ·  选题介绍", "AI 为什么会「记不住」？", 2)
+    txt(s, 0.62, 1.5, 12.0, 0.4, "不是模型不想记，而是上下文窗口、摘要和计费一起给它上了三道锁。", size=18, color=MUTED)
+    cards = [
+        ("01", "上下文有限", "模型一次只能看到一小段对话。聊到第 50 轮时，最早的信息已经不在窗口里。", SKY, NAVY),
+        ("02", "摘要会丢", "每聊一轮就让模型写摘要。写的时候不知道未来会问什么，细节被提前删掉。", PALE_GOLD, GOLD),
+        ("03", "写入很贵", "长对话每轮都调用 GPT-4.1-mini 做抽取；一次长对话可烧掉 120 万以上 token。", PALE_CORAL, CORAL),
+    ]
+    for i, (num, title, body, fill, accent) in enumerate(cards):
+        x = 0.6 + i * 4.12
+        shape(s, x, 2.1, 3.82, 2.85, fill, margin=0.2)
+        txt(s, x + 0.2, 2.28, 0.7, 0.45, num, size=22, bold=True, color=accent)
+        txt(s, x + 0.2, 2.83, 3.35, 0.42, title, size=21, bold=True, color=INK, font="SimHei")
+        txt(s, x + 0.2, 3.35, 3.4, 1.35, body, size=15.5, color=INK, spacing=1.25)
+    shape(s, 0.6, 5.42, 12.12, 0.72, PALE_GOLD, line=GOLD)
+    txt(s, 0.85, 5.55, 11.7, 0.45, "问题不是「要不要记」，而是「什么时候花 token 记、什么时候花 token 找」。",
+        size=18, bold=True, color=INK, align=PP_ALIGN.CENTER)
+
+    # ============ 3 targets ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 1  ·  选题介绍", "题目的三个硬指标", 3)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "三个指标必须同时满足，单独把其中一个做好并不算解题。", size=17, color=MUTED)
+    targets = [("写入", "−50%", "相对 SOTA 的构建 token", "SOTA > 1,200K / 对话", SKY, CORAL),
+               ("查询", "0", "额外增加的查询 token", "输出 + 输入都要算", PALE_GOLD, GOLD),
+               ("精度", "+20%", "相对 SOTA 的答案准确率", "官方 LongMemEval-S 口径", PALE_GREEN, TEAL)]
+    for i, (lab, val, desc, foot, fill, accent) in enumerate(targets):
+        x = 0.6 + i * 4.12
+        shape(s, x, 2.0, 3.82, 3.0, fill, margin=0.18)
+        txt(s, x + 0.2, 2.18, 3.0, 0.35, lab, size=18, bold=True, color=accent)
+        txt(s, x + 0.2, 2.55, 3.3, 1.1, val, size=58, bold=True, color=accent)
+        txt(s, x + 0.2, 3.6, 3.3, 0.4, desc, size=15, bold=True, color=INK)
+        txt(s, x + 0.2, 4.2, 3.35, 0.4, foot, size=12.5, color=MUTED)
+    shape(s, 0.6, 5.45, 12.12, 0.78, PALE, line=LINE)
+    txt(s, 0.82, 5.58, 11.8, 0.5, "基线（题目给定，GPT-4.1-mini）：Mem0 / A-Mem 写入 >1,200K token/对话；Mem0 查询 1,268 输入 + 9 输出。",
+        size=13.5, color=INK, align=PP_ALIGN.CENTER)
+
+    # ============ 4 math ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 1  ·  选题介绍", "数学内核：一压缩，就会丢", 4)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "把记忆写成「写入映射 + 预算选择」，就能说清楚为什么摘要不可靠。", size=17, color=MUTED)
+    shape(s, 0.6, 1.95, 12.12, 1.18, SKY, line=LINE)
+    txt(s, 0.82, 2.12, 11.7, 0.85,
+        "H = 带时间戳的历史      M = f(H)      E(q) ⊆ H = 问题 q 的必要证据\n"
+        "S(q) ⊆ M,  |S(q)| ≤ B      A(q) = reader 的正确率",
+        size=18, color=INK, align=PP_ALIGN.CENTER, font="Cambria", spacing=1.25)
+    items = [
+        ("1", "写时丢失", "如果 f 不是单射，就会有两个不同历史被压成同一份记忆；它们要的正确查询不同，任何只读 M 的接口至少答错一个。"),
+        ("2", "容量上界", "如果全部证据的 token 总量 W(G) > B，那么无论检索多聪明，都不可能把全部证据放进上下文。"),
+        ("3", "Token 恒等", "如果写入阶段不调用生成式 LLM，且查询不超过基线，那么每次长期会话至少省下一整个写入成本。"),
+    ]
+    for i, (num, title, body) in enumerate(items):
+        y = 3.38 + i * 1.04
+        txt(s, 0.68, y, 0.5, 0.4, num, size=20, bold=True, color=GOLD)
+        txt(s, 1.15, y - 0.01, 2.0, 0.38, title, size=18, bold=True, color=NAVY, font="SimHei")
+        txt(s, 3.25, y - 0.02, 9.35, 0.85, body, size=15.5, color=INK, spacing=1.18)
+    shape(s, 0.6, 6.52, 12.12, 0.45, PALE_GOLD, line=None)
+    txt(s, 0.75, 6.6, 11.8, 0.3, "设计结论：把「什么时候压缩」从写入阶段推迟到查询阶段。", size=15, bold=True, align=PP_ALIGN.CENTER)
+
+    # ============ 5 architecture ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "LazyMem：写入只存证据，查询才做选择", 5)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "两段式架构：写入不生成摘要；查询时再用预算把证据端上来。", size=17, color=MUTED)
+    shape(s, 0.6, 1.98, 12.12, 0.42, PALE_GREEN, line=None)
+    txt(s, 0.75, 2.04, 11.8, 0.3, "写入阶段  ｜  生成式 LLM token = 0", size=15, bold=True, color=TEAL)
+    boxes_top = [
+        (0.65, 2.65, 2.1, 1.15, "原始对话", "turn + 时间戳\n+ 角色", SKY, LINE),
+        (3.38, 2.65, 2.85, 1.15, "确定性双索引", "BM25 关键词\n本地 BGE 向量", SKY, LINE),
+        (6.95, 2.65, 2.75, 1.15, "原始证据库", "不写摘要\n可回溯到 turn", RGBColor(0xEE, 0xF4, 0xFA), LINE),
+    ]
+    for x, y, w, h, title, body, fill, linec in boxes_top:
+        shape(s, x, y, w, h, fill, line=linec, margin=0.12)
+        txt(s, x + 0.08, y + 0.12, w - 0.16, 0.3, title, size=16, bold=True, color=NAVY, align=PP_ALIGN.CENTER)
+        txt(s, x + 0.08, y + 0.48, w - 0.16, 0.55, body, size=12, color=INK, align=PP_ALIGN.CENTER, spacing=1.12)
+    arrow(s, 2.78, 3.05, 0.45, 0.35, color=NAVY)
+    arrow(s, 6.35, 3.05, 0.45, 0.35, color=NAVY)
+    shape(s, 9.95, 2.78, 2.6, 0.9, PALE_GOLD, line=None)
+    txt(s, 10.1, 2.9, 2.35, 0.65, "写入 token = 0\n本地编码另计", size=14, bold=True, color=GOLD, align=PP_ALIGN.CENTER)
+    shape(s, 0.6, 4.1, 12.12, 0.42, SKY, line=None)
+    txt(s, 0.75, 4.16, 11.8, 0.3, "查询阶段  ｜  总预算 ≤ 1,268 token", size=15, bold=True, color=NAVY)
+    boxes_bottom = [
+        (0.65, 4.75, 1.55, 1.1, "问题 q", "", SKY, LINE),
+        (2.65, 4.75, 2.45, 1.1, "混合检索", "BM25 z\n+ 向量 z", SKY, LINE),
+        (5.55, 4.75, 2.55, 1.1, "预算内选证据", "原始 turn\n+ 日期", SKY, LINE),
+        (8.55, 4.75, 2.2, 1.1, "小模型回答", "≤48 token\n或放弃", PALE_GREEN, TEAL),
+    ]
+    for x, y, w, h, title, body, fill, linec in boxes_bottom:
+        shape(s, x, y, w, h, fill, line=linec, margin=0.1)
+        txt(s, x + 0.06, y + 0.12, w - 0.12, 0.35, title, size=15, bold=True, color=NAVY if fill != PALE_GREEN else TEAL, align=PP_ALIGN.CENTER)
+        if body:
+            txt(s, x + 0.05, y + 0.52, w - 0.1, 0.45, body, size=11.5, color=INK, align=PP_ALIGN.CENTER, spacing=1.1)
+    arrow(s, 2.27, 5.06, 0.32, 0.32, color=NAVY)
+    arrow(s, 5.18, 5.06, 0.32, 0.32, color=NAVY)
+    arrow(s, 8.18, 5.06, 0.32, 0.32, color=NAVY)
+    txt(s, 11.0, 4.82, 1.6, 0.7, "w = 0.75\n总预算控制", size=13, bold=True, color=MUTED, spacing=1.2)
+    shape(s, 0.6, 6.15, 12.12, 0.6, PALE, line=LINE)
+    txt(s, 0.75, 6.25, 11.8, 0.4, "关键：证据库不写摘要；下次需要什么，就现场找什么。", size=15, bold=True, align=PP_ALIGN.CENTER)
+
+    # ============ 6 scout ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "SCOUT：一个会做实验的智能体", 6)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "它不是「更聪明的聊天机器人」，而是一个会自己提假设、跑对照、淘汰方案的研究助手。", size=16.5, color=MUTED)
+    steps = [("01", "读指标", "看哪个题型\n最弱"), ("02", "提假设", "下一轮\n改什么"), ("03", "跑配置", "在 dev 100\n上执行"),
+             ("04", "判失败", "接受或淘汰\n留下原因"), ("05", "写日志", "research_log\n+ JSONL")]
+    for i, (num, title, body) in enumerate(steps):
+        x = 0.6 + i * 2.43
+        shape(s, x, 2.05, 2.15, 2.2, SKY if i < 4 else PALE_GREEN, line=None, margin=0.1)
+        shape(s, x + 0.13, 2.18, 0.5, 0.5, GOLD if i < 4 else TEAL, kind=MSO_SHAPE.OVAL, margin=0)
+        txt(s, x + 0.18, 2.24, 0.4, 0.32, num, size=13, bold=True, color=WHITE, align=PP_ALIGN.CENTER)
+        txt(s, x + 0.12, 2.82, 1.9, 0.37, title, size=17, bold=True, color=INK, align=PP_ALIGN.CENTER, font="SimHei")
+        txt(s, x + 0.08, 3.26, 2.0, 0.72, body, size=13, color=INK, align=PP_ALIGN.CENTER, spacing=1.18)
+        if i < 4:
+            arrow(s, x + 2.22, 2.95, 0.15, 0.25, color=MUTED)
+    shape(s, 0.6, 4.7, 12.12, 0.72, PALE_GOLD, line=None)
+    txt(s, 0.85, 4.84, 11.6, 0.42, "行为准则：dev 只用于搜索；test 只在冻结后使用；写入不许 LLM 摘要；查询不许用 token 换精度。",
+        size=14, bold=True, align=PP_ALIGN.CENTER)
+    shape(s, 0.6, 5.65, 12.12, 0.9, PALE, line=LINE)
+    txt(s, 0.8, 5.78, 11.7, 0.65,
+        "借鉴 Moonshine 的「可验证活动链 / 失败路径 / 持久化日志」与 Creative-Intelligence 的归档复现思想；\n"
+        "没直接 fork 现成数学智能体，而是把它改造成记忆算法的实验工具。",
+        size=12.5, color=MUTED, align=PP_ALIGN.CENTER, spacing=1.08)
+
+    # ============ 7 failure path ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "失败也要留下证据", 7)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "每条失败路径都要写清楚：卡在哪一步、精确数值是多少、障碍属于哪类。", size=16.5, color=MUTED)
+    shape(s, 0.6, 1.98, 7.25, 2.95, RGBColor(0x16, 0x22, 0x2E), margin=0.18)
+    txt(s, 0.85, 2.15, 6.7, 0.3, "failed_path  /  round 8", size=12, bold=True, color=GOLD, font=MONO)
+    code = ("dense_75_neighbor\n"
+            "  step: evidence selection\n"
+            "  metric: all_evidence 0.854 → 0.240\n"
+            "  barrier: neighbor turns consume budget\n"
+            "  decision: reject, keep w = 0.75")
+    txt(s, 0.85, 2.55, 6.65, 2.0, code, size=14.5, color=RGBColor(0xE6, 0xED, 0xF2), font=MONO, spacing=1.18)
+    txt(s, 8.18, 1.96, 4.4, 0.35, "四条被淘汰的尝试", size=15.5, bold=True, color=CORAL, font="SimHei")
+    fails = [("Planner", "0.769 → 0.762", "+100 token"), ("Dense 0.85", "assistant 81.8% → 27.3%", "语义权重过高"),
+             ("Diversity", "0.900 → 0.900", "没有增益"), ("Neighbor", "all-evidence 85.4% → 24.0%", "邻接挤占预算")]
+    for i, (name, metric, why) in enumerate(fails):
+        col, row = i % 2, i // 2
+        x = 8.1 + col * 2.25
+        y = 2.35 + row * 1.35
+        shape(s, x, y, 2.12, 1.17, PALE, line=LINE, margin=0.1)
+        txt(s, x + 0.1, y + 0.1, 1.95, 0.3, name, size=13, bold=True, color=NAVY)
+        txt(s, x + 0.1, y + 0.44, 1.95, 0.28, metric, size=10.5, color=INK)
+        txt(s, x + 0.1, y + 0.77, 1.95, 0.28, why, size=10.5, color=CORAL)
+    shape(s, 0.6, 5.45, 12.12, 0.72, PALE_GOLD, line=None)
+    txt(s, 0.8, 5.59, 11.7, 0.44, "失败路径不是「实验没做成」，而是「算法边界被定位」。", size=18, bold=True, align=PP_ALIGN.CENTER)
+
+    # ============ 8 iterations ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "9 轮迭代：从 0.769 到 0.900", 8)
+    cats = [str(i) for i in range(9)]
+    tr = [r["metrics"]["turn_recall"] for r in HIST]
+    ae = [r["metrics"]["all_evidence_rate"] for r in HIST]
+    add_chart(s, 0.35, 1.45, 7.45, 5.05, cats, [("turn recall", tr), ("all-evidence", ae)], [NAVY, CORAL], 0.2, 1.0)
+    txt(s, 8.0, 1.48, 4.7, 0.32, "关键节点", size=15.5, bold=True, color=GOLD, font="SimHei")
+    rows = [(0, "BM25 基线", "76.9 / 68.8"), (1, "LLM Planner", "76.2 / 66.7  ✗"), (5, "Dense 0.75", "90.0 / 85.4  ✓"),
+            (6, "Dense 0.85", "86.0 / 81.3  ✗"), (8, "Neighbor", "41.3 / 24.0  ✗")]
+    for i, (rnd, name, val) in enumerate(rows):
+        y = 1.9 + i * 0.78
+        shape(s, 8.0, y, 4.65, 0.62, PALE if i % 2 == 0 else WHITE, line=LINE, margin=0.1)
+        txt(s, 8.1, y + 0.08, 0.35, 0.3, str(rnd), size=13, bold=True, color=GOLD)
+        txt(s, 8.48, y + 0.08, 1.75, 0.3, name, size=12.5, bold=True, color=NAVY)
+        txt(s, 10.1, y + 0.08, 2.35, 0.3, val, size=12, color=INK, align=PP_ALIGN.RIGHT)
+    txt(s, 8.02, 5.92, 4.6, 0.6, "完整 9 轮表见报告；第 7 轮因与 0.75 持平被拒。", size=10.5, color=MUTED)
+
+    # ============ 9 weight ablation ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "语义不是越多越好：0.75 是拐点", 9)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "把稠密向量的权重从 0.35 扫到 0.85；0.75 后，助手证据开始崩塌。", size=16.5, color=MUTED)
+    dense_rounds = [r for r in HIST if r["label"] in {"dense_35", "dense_50", "dense_65", "dense_75", "dense_85"}]
+    weights = [r["config"]["dense_weight"] for r in dense_rounds]
+    comp = [r["score"] for r in dense_rounds]
+    asst = [r["metrics"]["by_type"]["single-session-assistant"]["turn_recall"] for r in dense_rounds]
+    add_chart(s, 0.35, 2.25, 6.0, 3.65, [str(w) for w in weights], [("composite", comp)], [NAVY], 0.78, 0.92, legend=False, num_fmt="0.00")
+    add_chart(s, 6.85, 2.25, 6.0, 3.65, [str(w) for w in weights], [("assistant recall", asst)], [CORAL], 0.0, 1.0, legend=False, num_fmt="0.0%", label_position=XL_LABEL_POSITION.BELOW)
+    txt(s, 0.62, 1.88, 5.7, 0.3, "综合分数", size=14, bold=True, color=NAVY)
+    txt(s, 7.1, 1.88, 5.6, 0.3, "single-session-assistant 的 turn recall", size=14, bold=True, color=CORAL)
+    shape(s, 0.6, 6.15, 12.12, 0.62, PALE_CORAL, line=None)
+    txt(s, 0.8, 6.26, 11.7, 0.38, "0.85 时 assistant recall 从 81.8% 跌到 27.3%：这就是「过犹不及」。",
+        size=15, bold=True, color=CORAL, align=PP_ALIGN.CENTER)
+
+    # ============ 10 retrieval wins ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "证据找得更多了", 10)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "test 400 题：在同样的证据 token 预算下，LazyMem 把该找的 turn 找出来更多。", size=16.5, color=MUTED)
+    cards = [("turn recall", 0.7544, 0.9016, "证据覆盖率", SKY, NAVY),
+             ("all-evidence", 0.6684, 0.8538, "所有证据都找齐", PALE_GREEN, TEAL)]
+    for i, (name, b, f, desc, fill, accent) in enumerate(cards):
+        x = 0.6 + i * 6.12
+        shape(s, x, 2.0, 5.84, 2.7, fill, line=None, margin=0.2)
+        txt(s, x + 0.22, 2.16, 4.9, 0.35, name, size=17, bold=True, color=accent)
+        txt(s, x + 0.22, 2.62, 1.55, 0.4, pct(b, 1), size=23, bold=True, color=MUTED)
+        txt(s, x + 1.8, 2.55, 0.55, 0.5, "→", size=28, bold=True, color=accent)
+        txt(s, x + 2.38, 2.5, 2.9, 0.75, pct(f, 1), size=38, bold=True, color=accent)
+        txt(s, x + 0.22, 3.48, 5.2, 0.35, desc, size=14, color=INK)
+        txt(s, x + 0.22, 3.85, 5.3, 0.35, f"相对提升 {pct((f/b)-1, 1)}", size=13, bold=True, color=accent)
+    shape(s, 0.6, 5.15, 12.12, 0.72, PALE, line=LINE)
+    txt(s, 0.8, 5.28, 11.7, 0.4, "证据变多是必要的第一步；它不等于答案一定变对。下一页看端到端结果。",
+        size=15, color=INK, align=PP_ALIGN.CENTER)
+    txt(s, 0.65, 6.15, 12.0, 0.3, "配对置换检验 p = 0.0002（turn 与 all-evidence 均为 0.0002）。", size=11.5, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ============ 11 qa bottleneck ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "但答案没有变好：reader 瓶颈", 11)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "检索赢了，问答没赢。多找到的证据，本地 4B reader 没有用起来。", size=16.5, color=MUTED)
+    shape(s, 0.6, 2.0, 5.75, 2.85, PALE_CORAL, line=None, margin=0.2)
+    txt(s, 0.85, 2.14, 5.2, 0.35, "规则 QA 准确率（held-out 100）", size=14, bold=True, color=CORAL)
+    txt(s, 0.85, 2.55, 2.0, 0.8, "48%", size=44, bold=True, color=MUTED)
+    txt(s, 2.62, 2.55, 0.5, 0.6, "→", size=30, bold=True, color=CORAL)
+    txt(s, 3.15, 2.48, 2.5, 0.9, "49%", size=48, bold=True, color=CORAL)
+    txt(s, 0.85, 3.48, 5.2, 0.35, "相对仅 +2.1%；McNemar p = 1.0", size=14, color=INK)
+    txt(s, 0.85, 3.88, 5.2, 0.6, "同样预算、同样 reader，没有达到目标。", size=13, color=INK)
+    shape(s, 6.6, 2.0, 6.1, 2.85, SKY, line=None, margin=0.2)
+    txt(s, 6.85, 2.14, 5.5, 0.35, "全证据覆盖时，reader 反而更差", size=14, bold=True, color=NAVY)
+    txt(s, 6.85, 2.55, 2.1, 0.7, "61.9%", size=36, bold=True, color=MUTED)
+    txt(s, 8.8, 2.55, 0.5, 0.6, "→", size=26, bold=True, color=NAVY)
+    txt(s, 9.3, 2.55, 2.5, 0.7, "52.9%", size=38, bold=True, color=NAVY)
+    txt(s, 6.85, 3.48, 5.4, 0.35, "说明不是“没找到证据”，而是阅读/整合失败。", size=13, color=INK)
+    txt(s, 6.85, 3.88, 5.4, 0.35, "下一步必须换 reader，或设计去噪与重排。", size=13, color=INK)
+    shape(s, 0.6, 5.22, 5.9, 0.7, PALE_GREEN, line=None)
+    txt(s, 0.78, 5.32, 5.55, 0.42, "✓ 写入：LLM 0 / 本地 101.6K", size=15, bold=True, color=TEAL)
+    shape(s, 6.75, 5.22, 5.95, 0.7, PALE_GREEN, line=None)
+    txt(s, 6.93, 5.32, 5.55, 0.42, "✓ 查询：最大 1,254 < 1,277", size=15, bold=True, color=TEAL)
+    txt(s, 0.62, 6.35, 12.0, 0.35, "两个 token 目标成立；精度目标未达成。这是本次研究最重要的负结果。",
+        size=13.5, bold=True, color=CORAL, align=PP_ALIGN.CENTER)
+
+    # ============ 12 math recap ============
+    s = prs.slides.add_slide(blank)
+    header(s, "PART 2  ·  进展成果", "三条命题，把算法选择讲清楚", 12)
+    txt(s, 0.62, 1.48, 12.0, 0.38, "它们不是装饰性的理论，而是直接决定了「不写摘要、查询时按预算找证据」的设计。", size=16.5, color=MUTED)
+    props = [("01", "写时丢失", "f 不是单射\n⇒ 存在永远答不对的查询", SKY, NAVY, "摘要无法保证保留未来需要的细节"),
+             ("02", "容量上界", "W(G) > B\n⇒ 谁也无法覆盖全部证据", PALE_GOLD, GOLD, "先看预算够不够，再谈检索算法"),
+             ("03", "Token 优势", "C_build = 0\n+ 查询 ≤ 基线\n⇒ 总成本必降", PALE_GREEN, TEAL, "每次长期会话至少省掉一个写入成本")]
+    for i, (num, title, formula, fill, accent, desc) in enumerate(props):
+        x = 0.6 + i * 4.12
+        shape(s, x, 2.0, 3.82, 3.15, fill, line=None, margin=0.18)
+        txt(s, x + 0.18, 2.12, 0.55, 0.35, num, size=17, bold=True, color=accent)
+        txt(s, x + 0.18, 2.52, 3.2, 0.38, title, size=19, bold=True, color=INK, font="SimHei")
+        txt(s, x + 0.18, 3.0, 3.45, 1.05, formula, size=14, bold=True, color=accent, font="Cambria", spacing=1.15)
+        txt(s, x + 0.18, 4.15, 3.45, 0.8, desc, size=12.5, color=INK, spacing=1.15)
+    shape(s, 0.6, 5.48, 12.12, 0.66, PALE, line=LINE)
+    txt(s, 0.8, 5.58, 11.7, 0.42, "方法：BM25Plus + bge-micro-v2 余弦的 z-score 融合、预算贪心、bootstrap、McNemar、配对置换检验。",
+        size=12.5, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ============ 13 conclusion ============
+    s = prs.slides.add_slide(blank)
+    header(s, "SUMMARY  ·  总结", "两个 token 目标达成，精度目标未达成", 13)
+    cards = [("✓", "写入 token", "−91.5%", "LLM 写入 = 0", PALE_GREEN, TEAL),
+             ("✓", "查询 token", "1,254", "max < 1,277", PALE_GREEN, TEAL),
+             ("✗", "精度 +20%", "+2.1%", "p = 1.0，未显著", PALE_CORAL, CORAL)]
+    for i, (mark, label, value, sub, fill, accent) in enumerate(cards):
+        x = 0.6 + i * 4.12
+        shape(s, x, 1.98, 3.82, 2.65, fill, line=None, margin=0.18)
+        txt(s, x + 0.18, 2.08, 0.5, 0.55, mark, size=28, bold=True, color=accent)
+        txt(s, x + 0.18, 2.62, 3.2, 0.35, label, size=14, bold=True, color=MUTED)
+        txt(s, x + 0.18, 2.98, 3.3, 0.7, value, size=34, bold=True, color=accent)
+        txt(s, x + 0.18, 3.78, 3.3, 0.35, sub, size=12.5, color=INK)
+    shape(s, 0.6, 4.95, 12.12, 0.78, PALE_GOLD, line=None)
+    txt(s, 0.8, 5.08, 11.7, 0.42, "结论：检索模块值得保留；端到端精度要走「更强 reader + 去噪重排 + 官方 judge」路线。",
+        size=14.5, bold=True, align=PP_ALIGN.CENTER)
+    txt(s, 0.62, 5.95, 12.0, 0.55, "下一步：GPT-4.1-mini reader  ·  官方 judge  ·  400 题全量 QA  ·  证据去噪/重排  ·  本地编码成本优化",
+        size=12, color=MUTED, align=PP_ALIGN.CENTER)
+
+    # ============ 14 ending ============
+    s = prs.slides.add_slide(blank)
+    shape(s, 0, 0, 13.333, 7.5, RGBColor(0x0B, 0x1F, 0x33), kind=MSO_SHAPE.RECTANGLE)
+    shape(s, 0, 0, 13.333, 0.09, GOLD, kind=MSO_SHAPE.RECTANGLE)
+    txt(s, 0.8, 1.75, 11.7, 0.85, "谢谢", size=54, bold=True, color=WHITE, align=PP_ALIGN.CENTER, font="SimHei")
+    txt(s, 0.8, 2.78, 11.7, 0.45, "让 AI 记得久，也记得省。", size=20, color=GOLD, align=PP_ALIGN.CENTER)
+    txt(s, 0.8, 3.68, 11.7, 0.35, "LazyMem-SCOUT  ·  长期运行 LLM Agent 的高效记忆构建和查询", size=14, color=RGBColor(0xD7, 0xE3, 0xEC), align=PP_ALIGN.CENTER)
+    txt(s, 0.8, 4.45, 11.7, 0.35, "汇报人：liuyuchen068", size=15, color=WHITE, align=PP_ALIGN.CENTER, font="SimHei")
+    txt(s, 0.8, 4.95, 11.7, 0.3, "github.com/liuyuchen068/LazyMem-Agent", size=11, color=RGBColor(0x8F, 0xB7, 0xCE), align=PP_ALIGN.CENTER)
+    txt(s, 0.8, 5.55, 11.7, 0.35, "欢迎提问 & 讨论", size=12, color=RGBColor(0x8F, 0xB7, 0xCE), align=PP_ALIGN.CENTER)
+
+    out = ROOT / "docs" / "汇报_LazyMem-SCOUT.pptx"
+    out.parent.mkdir(exist_ok=True)
+    prs.save(out)
+    print("saved", out, "slides", len(prs.slides))
+
+
+if __name__ == "__main__":
+    main()

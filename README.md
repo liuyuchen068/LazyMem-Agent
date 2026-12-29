@@ -62,8 +62,10 @@ SCOUT 借鉴 Moonshine 的“显式活动链 / 失败路径 / 持久化日志”
 ## 文档
 
 - [智能体运行与迭代结果总结.pdf](docs/智能体运行与迭代结果总结.pdf) — 6 页结果 PDF（用户要求的运行/迭代总结）
-- [LazyMem_研究说明.docx](docs/LazyMem_研究说明.docx) — 详细 Word 报告（问题、智能体、数学结果与方法）
-- [汇报_LazyMem-SCOUT.pptx](docs/汇报_LazyMem-SCOUT.pptx) — 14 页汇报 PPT
+- [LazyMem_通俗说明_写给非专业读者.docx](docs/LazyMem_通俗说明_写给非专业读者.docx) — 给完全不了解该行业读者的 11 页通俗说明
+- [LazyMem_研究说明.docx](docs/LazyMem_研究说明.docx) — 14 页技术版 Word 报告（问题、智能体、数学结果与方法）
+- [汇报_LazyMem-SCOUT.pptx](docs/汇报_LazyMem-SCOUT.pptx) — 14 页汇报 PPT（大字版；每页已写入演讲者备注）
+- [汇报讲稿_LazyMem-SCOUT.docx](docs/汇报讲稿_LazyMem-SCOUT.docx) — 约 11 分钟逐页讲稿 + 7 个答辩追问预案
 - [final_result_summary.json](results/final_result_summary.json) — 所有主结果与统计量
 - [test400_summary_lazymem_final.json](results/test400_summary_lazymem_final.json) — 400 题 test 检索
 
@@ -127,11 +129,12 @@ src/lazymem/
 scripts/
   run_agent.py, evaluate_final.py, analyze_results.py
   build_embed_cache.py, build_plan_cache.py, eval_locomo.py
-  make_word_report.py, make_pdf_summary.py, make_ppt.py
+  make_word_report.py, make_pdf_summary.py, make_ppt_v2.py
+  make_beginners_word.py, make_speech.py, add_ppt_notes.py
 results/
   agent/, figures/, test400_*, final_result_summary.json
 docs/
-  总结 PDF、研究说明 DOCX、汇报 PPTX
+  总结 PDF、研究说明 DOCX、通俗说明 DOCX、汇报讲稿 DOCX、汇报 PPTX
 ```
 
 ## 限制
