@@ -14,6 +14,7 @@ from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 S = json.loads((ROOT / "results" / "final_result_summary.json").read_text(encoding="utf-8"))
+FIG = ROOT / "results" / "figures"
 QA, RET, TOK = S["qa"], S["retrieval"], S["tokens"]
 HIST = json.loads((ROOT / "results" / "agent" / "agent_history.json").read_text(encoding="utf-8"))
 
@@ -289,21 +290,22 @@ def main():
     s = prs.slides.add_slide(blank)
     header(s, "PART 2  ·  进展成果", "BGE-micro-v2：把语义变成向量", 6)
     txt(s, 0.62, 1.48, 12.0, 0.38,
-        "BAAI BGE 系列的小型编码器：384 维、ONNX int8 约 17MB、本机可跑；只输出向量，不生成文字。",
+        "TaylorAI 的 bge-micro-v2（蒸馏自 BAAI）：384 维、17M 参数、ONNX int8 约 17MB。",
         size=18.5, color=MUTED)
     shape(s, 0.6, 1.95, 6.15, 4.15, PALE, line=LINE, margin=0.16)
-    txt(s, 0.78, 2.06, 3.2, 0.35, "数学公式", size=17, bold=True, color=NAVY)
-    formulas = [
-        "e(x) = Normalize(CLS(BERT(x))) ∈ R^384",
-        "s_cos(q,d) = e(q)·e(d) / (||e(q)||·||e(d)||)",
-        "z(s) = (s − μ_s) / σ_s",
-        "s(q,d) = (1−w)·z(s_BM25) + w·z(s_cos)",
+    txt(s, 0.78, 2.04, 4.7, 0.35, "数学公式（LaTeX 渲染）", size=17, bold=True, color=NAVY)
+    formula_specs = [
+        ("bge_formula_encode.png", "① 编码：文本 x → 384 维单位向量", 2.39, 5.01, 0.355),
+        ("bge_formula_cos.png", "② 余弦相似度：问题 q 与候选 d 的语义距离", 3.09, 3.10, 0.758),
+        ("bge_formula_z.png", "③ z-score：把 BM25 与 BGE 分数变成可比的 z 值", 4.20, 1.67, 0.590),
+        ("bge_formula_fusion.png", "④ 线性融合：加权成最终检索分数，w=0.75", 5.13, 5.65, 0.451),
     ]
-    for i, f in enumerate(formulas):
-        txt(s, 0.82, 2.5 + i * 0.66, 5.65, 0.42, f, size=16.5, color=INK, spacing=1.1)
-    txt(s, 0.82, 5.2, 5.7, 0.72,
-        "q=问题，d=候选 turn；归一化后 cos=内积。μ_s、σ_s 为该问题候选 turn 的均值/标准差；w=0.75。",
-        size=12.5, color=MUTED, spacing=1.12)
+    for name, label, y, w, h in formula_specs:
+        txt(s, 0.82, y, 5.72, 0.25, label, size=12.5, bold=True, color=SECONDARY)
+        s.shapes.add_picture(str(FIG / name), Inches(0.82), Inches(y + 0.25), width=Inches(w), height=Inches(h))
+    txt(s, 0.82, 5.86, 5.7, 0.22,
+        "q=问题；d=候选；μ、σ=候选分数均值/标准差；归一化后 cos=内积。",
+        size=10.5, color=MUTED, spacing=1.0)
     txt(s, 7.05, 2.02, 5.4, 0.35, "我们做的项目层改进", size=17, bold=True, color=NAVY)
     txt(s, 7.05, 2.38, 5.5, 0.32, "没有重训 BGE 权重；改的是缓存、输入、融合和部署。", size=12.5, color=MUTED)
     improvements = [
