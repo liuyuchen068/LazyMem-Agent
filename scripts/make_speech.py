@@ -57,7 +57,7 @@ def main():
         rr = note.add_run("【动作】" + slide["action"]); set_font(rr, 9, color=GRAY, italic=True)
 
     doc.add_page_break()
-    h = doc.add_paragraph(); r = h.add_run("附：可能被追问的 7 个问题")
+    h = doc.add_paragraph(); r = h.add_run(f"附：可能被追问的 {len(QA)} 个问题")
     set_font(r, 15, True, BLUE)
     p(doc, "遇到不会的问题，先承认边界，再说明下一步。下面给的是回答要点，不必逐字背。", size=10, color=GRAY)
     for j, (q, a) in enumerate(QA, start=1):

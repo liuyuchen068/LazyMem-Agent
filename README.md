@@ -64,8 +64,8 @@ SCOUT 借鉴 Moonshine 的“显式活动链 / 失败路径 / 持久化日志”
 - [智能体运行与迭代结果总结.pdf](docs/智能体运行与迭代结果总结.pdf) — 6 页结果 PDF（用户要求的运行/迭代总结）
 - [LazyMem_通俗说明_写给非专业读者.docx](docs/LazyMem_通俗说明_写给非专业读者.docx) — 给完全不了解该行业读者的 11 页通俗说明
 - [LazyMem_研究说明.docx](docs/LazyMem_研究说明.docx) — 14 页技术版 Word 报告（问题、智能体、数学结果与方法）
-- [汇报_LazyMem-SCOUT.pptx](docs/汇报_LazyMem-SCOUT.pptx) — 15 页汇报 PPT（全篇 Microsoft YaHei，统一蓝灰主色 + 红色强调；每页已写入演讲者备注）
-- [汇报讲稿_LazyMem-SCOUT.docx](docs/汇报讲稿_LazyMem-SCOUT.docx) — 约 11 分钟逐页讲稿 + 7 个答辩追问预案
+- [汇报_LazyMem-SCOUT.pptx](docs/汇报_LazyMem-SCOUT.pptx) — 19 页汇报 PPT（全篇 Microsoft YaHei，统一蓝灰主色 + 红色强调；每页已写入演讲者备注）
+- [汇报讲稿_LazyMem-SCOUT.docx](docs/汇报讲稿_LazyMem-SCOUT.docx) — 约 16 分钟逐页讲稿 + 7 个答辩追问预案
 - [final_result_summary.json](results/final_result_summary.json) — 所有主结果与统计量
 - [test400_summary_lazymem_final.json](results/test400_summary_lazymem_final.json) — 400 题 test 检索
 
